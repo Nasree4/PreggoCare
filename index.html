@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PreggoCare - แอปคำนวณอายุครรภ์และคู่มือดูแลครรภ์อัจฉริยะ (ACOG)</title>
+  <meta name="description" content="แอปพลิเคชันคำนวณอายุครรภ์ วันกำหนดคลอด ตารางนัดตรวจครรภ์ และบันทึกพัฒนาการทารกตามเกณฑ์มาตรฐานสากล ACOG">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Header Section -->
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <div class="brand-logo">
+          <div class="brand-icon">🌸</div>
+          <div class="brand-name">PreggoCare</div>
+        </div>
+        <div class="brand-badge">ACOG Standard</div>
+      </div>
+      <p class="tagline">ระบบคำนวณอายุครรภ์และคู่มือดูแลคุณแม่ตั้งครรภ์อัจฉริยะ</p>
+      <div class="realtime-date">
+        <span>📅 วันนี้:</span>
+        <strong id="todayDateDisplay">-</strong>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- Card 1: Dual-Mode Input Panel -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="icon">⚙️</span> คำนวณอายุครรภ์
+        </h2>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="tab-switcher">
+          <button id="tabLMP" class="tab-btn active">ประจำเดือน (LMP)</button>
+          <button id="tabEDC" class="tab-btn">วันกำหนดคลอด (EDC)</button>
+        </div>
+
+        <!-- LMP Mode Input -->
+        <div id="groupLMP" class="form-group">
+          <label for="lmpInput" class="form-label">วันแรกของประจำเดือนครั้งสุดท้าย (LMP)</label>
+          <input type="date" id="lmpInput" class="date-input">
+        </div>
+
+        <!-- EDC Mode Input (Hidden initially) -->
+        <div id="groupEDC" class="form-group" style="display: none;">
+          <label for="edcInput" class="form-label">วันกำหนดคลอดที่คุณหมอแจ้ง (EDC / Due Date)</label>
+          <input type="date" id="edcInput" class="date-input">
+        </div>
+
+        <!-- Cycle Length Adjustment Slider -->
+        <div class="form-group" style="margin-top: 1.2rem;">
+          <div class="slider-header">
+            <label for="cycleSlider" class="form-label" style="margin-bottom: 0;">ระยะรอบประจำเดือนปกติ</label>
+            <span id="cycleValDisplay" class="slider-val">28 วัน</span>
+          </div>
+          <input type="range" id="cycleSlider" class="range-slider" min="21" max="35" value="28">
+        </div>
+      </section>
+
+      <!-- Card 2: Clinical Dashboard -->
+      <section class="card hero-dashboard">
+        <div class="ga-primary-box">
+          <div id="gaCompactDisplay" class="ga-value">--w +--d</div>
+          <div id="gaSubtextDisplay" class="ga-subtext">(-- Weeks +-- Days)</div>
+        </div>
+
+        <div id="trimesterBadge" class="trimester-badge trimester-t1">
+          <span>🌱</span> ไตรมาสที่ 1
+        </div>
+
+        <div class="grid-metrics">
+          <div class="metric-box">
+            <div class="metric-label">วันกำหนดคลอด (EDC)</div>
+            <div id="metricEdcDisplay" class="metric-val">-- -- ----</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">นับถอยหลังวันคลอด</div>
+            <div id="metricCountdownDisplay" class="metric-val">-- วัน</div>
+          </div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-header">
+            <span>ความคืบหน้าการตั้งครรภ์</span>
+            <span id="progressWeekDisplay">0/40 สัปดาห์</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div style="text-align: right; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
+            คิดเป็น <strong id="progressPercentDisplay" style="color: var(--primary-rose);">0%</strong> ของระยะตั้งครรภ์สมบูรณ์
+          </div>
+        </div>
+      </section>
+
+      <!-- Companion Module 1: Baby Size Fruit Comparison -->
+      <section class="card baby-fruit-card">
+        <h2 class="card-title" style="color: var(--teal-emerald);">
+          <span class="icon">🍇</span> ขนาดลูกน้อยสัปดาห์นี้
+        </h2>
+        <div class="fruit-display">
+          <div id="fruitEmoji" class="fruit-emoji-box">👶</div>
+          <div class="fruit-info">
+            <div id="fruitName" class="fruit-name">กำลังโหลดข้อมูล...</div>
+            <div class="fruit-stats">
+              <div class="fruit-stat-item">📏 ความยาว: <strong id="fruitLength">-- ซม.</strong></div>
+              <div class="fruit-stat-item">⚖️ น้ำหนัก: <strong id="fruitWeight">-- กรัม</strong></div>
+            </div>
+          </div>
+        </div>
+        <div id="fruitDesc" class="fruit-desc" style="margin-top: 0.85rem;">
+          พัฒนาการของทารกประจำสัปดาห์...
+        </div>
+      </section>
+
+      <!-- Companion Module 2: Personalized Medical Milestones -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="icon">🩺</span> ตารางนัดตรวจครรภ์เฉพาะบุคคล
+        </h2>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          คำนวณช่วงสัปดาห์ทางการแพทย์เป็นวันนัดจริงบนปฏิทินอิงตาม LMP ของคุณแม่
+        </p>
+        <div id="milestoneTimeline" class="milestone-timeline">
+          <!-- Milestones rendered by app.js -->
+        </div>
+      </section>
+
+      <!-- Companion Module 3: Weight Gain & BMI Tracker -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="icon">⚖️</span> วิเคราะห์น้ำหนัก & BMI ก่อนตั้งครรภ์
+        </h2>
+        <div class="grid-inputs-two">
+          <div class="form-group">
+            <label for="weightInput" class="form-label">น้ำหนักก่อนตั้งครรภ์ (กก.)</label>
+            <input type="number" id="weightInput" class="number-input" value="55" min="30" max="200">
+          </div>
+          <div class="form-group">
+            <label for="heightInput" class="form-label">ส่วนสูง (ซม.)</label>
+            <input type="number" id="heightInput" class="number-input" value="160" min="100" max="220">
+          </div>
+        </div>
+
+        <div class="bmi-result-box">
+          <div style="font-size: 0.8rem; color: var(--text-muted);">ค่า BMI ก่อนตั้งครรภ์</div>
+          <div id="bmiValDisplay" class="bmi-val-display">21.5</div>
+          <div id="bmiCategoryBadge" class="bmi-category-badge" style="background: #dcfce7; color: #15803d;">
+            น้ำหนักตามเกณฑ์ปกติ (Normal)
+          </div>
+          <div class="weight-target-box">
+            <div class="weight-target-title">🎯 เกณฑ์น้ำหนักรวมที่ควรเพิ่มตลอดการตั้งครรภ์ (ACOG)</div>
+            <div id="weightTargetVal" class="weight-target-val">11.5 - 16.0 กิโลกรัม</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="app-footer">
+      <p>© PreggoCare - ACOG Clinical Guidelines Companion</p>
+      <p style="margin-top: 0.2rem; font-size: 0.7rem; opacity: 0.8;">
+        ข้อมูลและตารางเวลาเปรียบเทียบใช้เพื่อการคำนวณเบื้องต้น ควรปรึกษาแพทย์สูตินรีแพทย์ผู้ดูแลเพื่อการวินิจฉัยแม่นยำที่สุด
+      </p>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
