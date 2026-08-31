@@ -3,177 +3,1809 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PreggoCare - แอปคำนวณอายุครรภ์และคู่มือดูแลครรภ์อัจฉริยะ (ACOG)</title>
-  <meta name="description" content="แอปพลิเคชันคำนวณอายุครรภ์ วันกำหนดคลอด ตารางนัดตรวจครรภ์ และบันทึกพัฒนาการทารกตามเกณฑ์มาตรฐานสากล ACOG">
-  <link rel="stylesheet" href="styles.css">
+  <title>PreggoCare - ACOG Clinical Gestational Age Calculator & Companion</title>
+  <meta name="description" content="ระบบคำนวณอายุครรภ์ วันกำหนดคลอด ตารางนัดตรวจ และติดตามพัฒนาการทารกตามมาตรฐาน ACOG">
+  <!-- Google Fonts: Outfit & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-rose: #f43f5e;
+      --primary-rose-hover: #e11d48;
+      --primary-rose-light: #ffe4e6;
+      --primary-rose-soft: #fff1f2;
+      --primary-gradient: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      
+      --teal-accent: #0d9488;
+      --teal-light: #ccfbf1;
+      --teal-soft: #f0fdfa;
+      --teal-gradient: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%);
+
+      --indigo-accent: #6366f1;
+      --indigo-light: #e0e7ff;
+
+      --bg-body: #fdf2f4;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --border-color: #f1f5f9;
+      
+      --shadow-sm: 0 2px 8px -2px rgba(244, 63, 94, 0.08);
+      --shadow-card: 0 10px 25px -5px rgba(244, 63, 94, 0.08), 0 8px 16px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 30px -10px rgba(244, 63, 94, 0.16);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 26px;
+      --radius-pill: 9999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0;
+    }
+
+    /* Container */
+    .app-container {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100vh;
+      background-color: #fafafa;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 50px rgba(244, 63, 94, 0.1);
+      padding-bottom: 3.5rem;
+    }
+
+    /* Header Section */
+    .app-header {
+      background: var(--primary-gradient);
+      color: #ffffff;
+      padding: 1.75rem 1.4rem 2.2rem;
+      border-bottom-left-radius: var(--radius-xl);
+      border-bottom-right-radius: var(--radius-xl);
+      box-shadow: 0 12px 28px rgba(225, 29, 72, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-header::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-icon {
+      font-size: 1.6rem;
+      background: rgba(255, 255, 255, 0.25);
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+    }
+
+    .brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .action-btn-icon {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      padding: 0.4rem 0.65rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.2s;
+    }
+
+    .action-btn-icon:hover {
+      background: rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .tagline {
+      font-size: 0.85rem;
+      opacity: 0.95;
+      font-weight: 300;
+    }
+
+    .realtime-pill {
+      margin-top: 0.6rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      background: rgba(0, 0, 0, 0.12);
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-top: -1.2rem;
+    }
+
+    /* Card Component */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(244, 63, 94, 0.08);
+      position: relative;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .card-title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-title .icon {
+      font-size: 1.2rem;
+    }
+
+    /* Warning Banner */
+    .alert-banner {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      color: #991b1b;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      display: none;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Tab Switcher */
+    .tab-switcher {
+      background: #f1f5f9;
+      padding: 0.3rem;
+      border-radius: var(--radius-pill);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.25rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 0.6rem 0.3rem;
+      border-radius: var(--radius-pill);
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary-rose);
+      font-weight: 600;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Form Inputs */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background-color: #fafbfc;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary-rose);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.12);
+    }
+
+    .range-wrapper {
+      margin-top: 0.5rem;
+    }
+
+    .range-slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--teal-gradient);
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.3);
+      border: 2px solid #ffffff;
+    }
+
+    /* Clinical Hero Display */
+    .hero-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff5f7 100%);
+      border: 1.5px solid var(--primary-rose-light);
+      text-align: center;
+    }
+
+    .ga-main-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin: 0.5rem 0 0.2rem;
+    }
+
+    .ga-desc-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.8rem;
+    }
+
+    .trimester-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 1rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .tri-t1 { background: #fef3c7; color: #b45309; }
+    .tri-t2 { background: var(--primary-rose-light); color: var(--primary-rose-hover); }
+    .tri-t3 { background: var(--teal-light); color: var(--teal-accent); }
+    .tri-term { background: #dcfce7; color: #15803d; }
+    .tri-post { background: #fee2e2; color: #b91c1c; }
+
+    .grid-duo-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      text-align: center;
+    }
+
+    .metric-title {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-number {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Progress Track */
+    .progress-box {
+      margin-top: 0.5rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill-active {
+      height: 100%;
+      background: var(--primary-gradient);
+      border-radius: var(--radius-pill);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Baby Fruit Module with Week Navigator */
+    .fruit-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+      border: 1.5px solid var(--teal-light);
+    }
+
+    .week-stepper-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 0.4rem 0.6rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--teal-light);
+      margin-bottom: 0.85rem;
+    }
+
+    .step-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--teal-accent);
+      transition: 0.2s;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: var(--teal-light);
+      border-color: var(--teal-accent);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .week-stepper-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--teal-accent);
+    }
+
+    .reset-week-btn {
+      font-size: 0.72rem;
+      background: var(--teal-light);
+      color: var(--teal-accent);
+      border: none;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: none;
+    }
+
+    .fruit-display-grid {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.35rem;
+    }
+
+    .fruit-avatar {
+      font-size: 3.2rem;
+      background: #ffffff;
+      width: 82px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--teal-light);
+      flex-shrink: 0;
+      animation: floatFruit 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatFruit {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(-4px) scale(1.02); }
+    }
+
+    .fruit-details {
+      flex-grow: 1;
+    }
+
+    .fruit-name-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--teal-accent);
+    }
+
+    .fruit-stat-row {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0.25rem 0 0.4rem;
+    }
+
+    .fruit-narrative {
+      font-size: 0.82rem;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 0.7rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(204, 251, 241, 0.8);
+      margin-top: 0.75rem;
+    }
+
+    /* Medical Timeline Module with Interactive Checklist */
+    .milestone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .milestone-row {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      border-left: 4px solid #cbd5e1;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .milestone-row.current-active {
+      background: #fff1f2;
+      border-left-color: var(--primary-rose);
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.1);
+    }
+
+    .milestone-row.completed {
+      background: #f0fdf4;
+      border-left-color: #10b981;
+      opacity: 0.85;
+    }
+
+    .milestone-ico {
+      font-size: 1.4rem;
+      margin-top: 0.1rem;
+    }
+
+    .milestone-body {
+      flex-grow: 1;
+    }
+
+    .milestone-heading {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .milestone-badge-current {
+      background: var(--primary-rose);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .milestone-target-week {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary-rose);
+      margin-top: 0.1rem;
+    }
+
+    .milestone-dates {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--teal-accent);
+      margin: 0.15rem 0 0.25rem;
+    }
+
+    .milestone-info {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .milestone-check-btn {
+      margin-top: 0.4rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .milestone-check-btn.checked {
+      background: #10b981;
+      color: #ffffff;
+      border-color: #10b981;
+    }
+
+    /* Weight & BMI Module */
+    .bmi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .bmi-calc-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #f8fafc;
+      border-radius: var(--radius-lg);
+      border: 1px dashed #cbd5e1;
+      text-align: center;
+    }
+
+    .bmi-score {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .bmi-tag {
+      display: inline-block;
+      padding: 0.2rem 0.75rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin: 0.3rem 0 0.6rem;
+    }
+
+    .gain-guide-box {
+      background: var(--teal-soft);
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--teal-light);
+      text-align: left;
+    }
+
+    .gain-guide-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--teal-accent);
+      margin-bottom: 0.2rem;
+    }
+
+    .gain-guide-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--teal-accent);
+    }
+
+    .current-gain-analysis {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed rgba(13, 148, 136, 0.2);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Kick Counter Tool */
+    .kick-box {
+      background: linear-gradient(135deg, #fdf4ff 0%, #fae8ff 100%);
+      border: 1.5px solid #f0abfc;
+      text-align: center;
+      padding: 1.25rem;
+    }
+
+    .kick-counter-display {
+      font-family: 'Outfit', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: #a21caf;
+      line-height: 1;
+      margin: 0.5rem 0;
+    }
+
+    .kick-actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-top: 0.85rem;
+    }
+
+    .btn-kick-tap {
+      background: linear-gradient(135deg, #d946ef 0%, #c026d3 100%);
+      color: #ffffff;
+      border: none;
+      padding: 0.75rem 1.6rem;
+      border-radius: var(--radius-pill);
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'Prompt', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(192, 38, 211, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.1s;
+    }
+
+    .btn-kick-tap:active {
+      transform: scale(0.95);
+    }
+
+    .btn-kick-reset {
+      background: #ffffff;
+      border: 1px solid #e879f9;
+      color: #a21caf;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-family: 'Prompt', sans-serif;
+      cursor: pointer;
+    }
+
+    /* Toast Notification */
+    .toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1000;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast-box.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      padding: 1.25rem 1.5rem;
+      font-size: 0.75rem;
+      color: var(--text-light);
+      line-height: 1.5;
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .app-container {
+        box-shadow: none;
+        max-width: 100%;
+      }
+      .tab-switcher, .header-actions, .step-btn, .btn-kick-tap, .btn-kick-reset, .range-wrapper {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #e2e8f0;
+        page-break-inside: avoid;
+      }
+    }
+
+    /* Desktop View */
+    @media (min-width: 640px) {
+      body {
+        padding: 2rem 1rem;
+      }
+      .app-container {
+        border-radius: 2rem;
+        overflow: hidden;
+        min-height: auto;
+      }
+    }
+  </style>
 </head>
 <body>
 
   <div class="app-container">
     
-    <!-- Header Section -->
+    <!-- App Header -->
     <header class="app-header">
-      <div class="brand-wrapper">
+      <div class="brand-bar">
         <div class="brand-logo">
           <div class="brand-icon">🌸</div>
           <div class="brand-name">PreggoCare</div>
         </div>
-        <div class="brand-badge">ACOG Standard</div>
+        <div class="header-actions">
+          <button id="btnShareSummary" class="action-btn-icon" title="คัดลอกสรุปข้อมูล">
+            📋 คัดลอกสรุป
+          </button>
+          <button id="btnPrint" class="action-btn-icon" title="พิมพ์รายงาน">
+            🖨️ พิมพ์
+          </button>
+        </div>
       </div>
-      <p class="tagline">ระบบคำนวณอายุครรภ์และคู่มือดูแลคุณแม่ตั้งครรภ์อัจฉริยะ</p>
-      <div class="realtime-date">
+      <p class="tagline">ระบบคำนวณอายุครรภ์ & คู่มือดูแลครรภ์มาตรฐานสูติศาสตร์ (ACOG)</p>
+      <div class="realtime-pill">
         <span>📅 วันนี้:</span>
-        <strong id="todayDateDisplay">-</strong>
+        <strong id="todayDisplay">-</strong>
       </div>
     </header>
 
     <!-- Main Content Area -->
     <main class="main-content">
 
-      <!-- Card 1: Dual-Mode Input Panel -->
+      <!-- Calculation Inputs Card -->
       <section class="card">
-        <h2 class="card-title">
-          <span class="icon">⚙️</span> คำนวณอายุครรภ์
-        </h2>
+        <div class="card-title">
+          <div class="card-title-left">
+            <span class="icon">⚙️</span>
+            <span>ตั้งค่าการคำนวณอายุครรภ์</span>
+          </div>
+          <button id="btnResetAll" style="background:none; border:none; color:var(--text-light); font-size:0.75rem; cursor:pointer;" title="ล้างข้อมูลที่บันทึกไว้">
+            🔄 รีเซ็ต
+          </button>
+        </div>
 
         <!-- Mode Switcher Tabs -->
         <div class="tab-switcher">
           <button id="tabLMP" class="tab-btn active">ประจำเดือน (LMP)</button>
-          <button id="tabEDC" class="tab-btn">วันกำหนดคลอด (EDC)</button>
+          <button id="tabEDC" class="tab-btn">วันคลอด (EDC)</button>
+          <button id="tabUS" class="tab-btn">อัลตราซาวด์ (US)</button>
         </div>
 
-        <!-- LMP Mode Input -->
+        <!-- Alert Notification for Invalid Dates -->
+        <div id="alertBanner" class="alert-banner">
+          <span>⚠️</span>
+          <span id="alertMessage">ข้อความแจ้งเตือน</span>
+        </div>
+
+        <!-- LMP Mode Form -->
         <div id="groupLMP" class="form-group">
-          <label for="lmpInput" class="form-label">วันแรกของประจำเดือนครั้งสุดท้าย (LMP)</label>
-          <input type="date" id="lmpInput" class="date-input">
+          <label for="lmpInput" class="form-label">
+            <span>วันแรกของประจำเดือนครั้งสุดท้าย (LMP)</span>
+          </label>
+          <input type="date" id="lmpInput" class="input-field">
         </div>
 
-        <!-- EDC Mode Input (Hidden initially) -->
+        <!-- EDC Mode Form (Hidden initially) -->
         <div id="groupEDC" class="form-group" style="display: none;">
-          <label for="edcInput" class="form-label">วันกำหนดคลอดที่คุณหมอแจ้ง (EDC / Due Date)</label>
-          <input type="date" id="edcInput" class="date-input">
+          <label for="edcInput" class="form-label">
+            <span>วันกำหนดคลอดตามแพทย์แจ้ง (EDC / Due Date)</span>
+          </label>
+          <input type="date" id="edcInput" class="input-field">
+          <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;">
+            * ระบบจะคำนวณอายุครรภ์และวันปฏิสนธิโดยประมาณย้อนกลับให้โดยอัตโนมัติ
+          </p>
         </div>
 
-        <!-- Cycle Length Adjustment Slider -->
-        <div class="form-group" style="margin-top: 1.2rem;">
-          <div class="slider-header">
-            <label for="cycleSlider" class="form-label" style="margin-bottom: 0;">ระยะรอบประจำเดือนปกติ</label>
-            <span id="cycleValDisplay" class="slider-val">28 วัน</span>
-          </div>
-          <input type="range" id="cycleSlider" class="range-slider" min="21" max="35" value="28">
-        </div>
-      </section>
-
-      <!-- Card 2: Clinical Dashboard -->
-      <section class="card hero-dashboard">
-        <div class="ga-primary-box">
-          <div id="gaCompactDisplay" class="ga-value">--w +--d</div>
-          <div id="gaSubtextDisplay" class="ga-subtext">(-- Weeks +-- Days)</div>
-        </div>
-
-        <div id="trimesterBadge" class="trimester-badge trimester-t1">
-          <span>🌱</span> ไตรมาสที่ 1
-        </div>
-
-        <div class="grid-metrics">
-          <div class="metric-box">
-            <div class="metric-label">วันกำหนดคลอด (EDC)</div>
-            <div id="metricEdcDisplay" class="metric-val">-- -- ----</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label">นับถอยหลังวันคลอด</div>
-            <div id="metricCountdownDisplay" class="metric-val">-- วัน</div>
-          </div>
-        </div>
-
-        <div class="progress-container">
-          <div class="progress-header">
-            <span>ความคืบหน้าการตั้งครรภ์</span>
-            <span id="progressWeekDisplay">0/40 สัปดาห์</span>
-          </div>
-          <div class="progress-track">
-            <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
-          </div>
-          <div style="text-align: right; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
-            คิดเป็น <strong id="progressPercentDisplay" style="color: var(--primary-rose);">0%</strong> ของระยะตั้งครรภ์สมบูรณ์
-          </div>
-        </div>
-      </section>
-
-      <!-- Companion Module 1: Baby Size Fruit Comparison -->
-      <section class="card baby-fruit-card">
-        <h2 class="card-title" style="color: var(--teal-emerald);">
-          <span class="icon">🍇</span> ขนาดลูกน้อยสัปดาห์นี้
-        </h2>
-        <div class="fruit-display">
-          <div id="fruitEmoji" class="fruit-emoji-box">👶</div>
-          <div class="fruit-info">
-            <div id="fruitName" class="fruit-name">กำลังโหลดข้อมูล...</div>
-            <div class="fruit-stats">
-              <div class="fruit-stat-item">📏 ความยาว: <strong id="fruitLength">-- ซม.</strong></div>
-              <div class="fruit-stat-item">⚖️ น้ำหนัก: <strong id="fruitWeight">-- กรัม</strong></div>
+        <!-- Ultrasound Mode Form (Hidden initially) -->
+        <div id="groupUS" class="form-group" style="display: none;">
+          <label for="usDateInput" class="form-label">
+            <span>วันที่ตรวจอัลตราซาวด์</span>
+          </label>
+          <input type="date" id="usDateInput" class="input-field" style="margin-bottom:0.75rem;">
+          
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
+            <div>
+              <label class="form-label">อายุครรภ์ ณ วันตรวจ (สัปดาห์)</label>
+              <input type="number" id="usWeeksInput" class="input-field" value="8" min="4" max="42">
+            </div>
+            <div>
+              <label class="form-label">+ จำนวนวัน (0-6 วัน)</label>
+              <input type="number" id="usDaysInput" class="input-field" value="0" min="0" max="6">
             </div>
           </div>
         </div>
-        <div id="fruitDesc" class="fruit-desc" style="margin-top: 0.85rem;">
-          พัฒนาการของทารกประจำสัปดาห์...
+      </section>
+
+      <!-- Clinical Hero Dashboard -->
+      <section class="card hero-card">
+        <div class="card-title-left" style="justify-content:center; color:var(--text-muted); font-size:0.85rem;">
+          <span>👶 อายุครรภ์ปัจจุบันของคุณแม่ (GA)</span>
+        </div>
+        
+        <div id="gaCompactDisplay" class="ga-main-value">0w +0d</div>
+        <div id="gaSubtextDisplay" class="ga-desc-sub">(0 สัปดาห์ + 0 วัน)</div>
+
+        <div id="trimesterBadge" class="trimester-pill tri-t1">
+          <span>🌱</span> ไตรมาสที่ 1 (First Trimester)
+        </div>
+
+        <div class="grid-duo-metrics">
+          <div class="metric-card">
+            <div class="metric-title">วันกำหนดคลอด (EDC)</div>
+            <div id="metricEdcDisplay" class="metric-number">-- -- ----</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">นับถอยหลังพบหน้าลูก</div>
+            <div id="metricCountdownDisplay" class="metric-number">-- วัน</div>
+          </div>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span>ความคืบหน้าการตั้งครรภ์</span>
+            <span id="progressWeekDisplay">0/40 สัปดาห์</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="progressFill" class="progress-fill-active" style="width: 0%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size: 0.72rem; color: var(--text-light); margin-top: 0.35rem;">
+            <span>T1 (1-13w)</span>
+            <span>T2 (14-27w)</span>
+            <span>T3 (28-40w+)</span>
+            <strong id="progressPercentDisplay" style="color:var(--primary-rose);">0%</strong>
+          </div>
         </div>
       </section>
 
-      <!-- Companion Module 2: Personalized Medical Milestones -->
+      <!-- Module 1: Baby Size Fruit & Weekly Growth Explorer -->
+      <section class="card fruit-card">
+        <div class="card-title" style="margin-bottom:0.6rem;">
+          <div class="card-title-left" style="color:var(--teal-accent);">
+            <span class="icon">🥑</span>
+            <span>ขนาดและพัฒนาการลูกน้อย</span>
+          </div>
+        </div>
+
+        <!-- Week Navigator Stepper -->
+        <div class="week-stepper-header">
+          <button id="btnPrevWeek" class="step-btn" title="ดูสัปดาห์ก่อนหน้า">‹</button>
+          <div style="display:flex; align-items:center; gap:0.4rem;">
+            <span id="displayWeekTitle" class="week-stepper-label">สัปดาห์ที่ 14</span>
+            <button id="btnResetToCurrentWeek" class="reset-week-btn">กลับสัปดาห์นี้</button>
+          </div>
+          <button id="btnNextWeek" class="step-btn" title="ดูสัปดาห์ถัดไป">›</button>
+        </div>
+
+        <div class="fruit-display-grid">
+          <div id="fruitEmoji" class="fruit-avatar">🍋</div>
+          <div class="fruit-details">
+            <div id="fruitName" class="fruit-name-text">ขนาดเท่า "มะนาวเลมอน"</div>
+            <div class="fruit-stat-row">
+              <div>📏 ยาว: <strong id="fruitLength">8.7 ซม.</strong></div>
+              <div>⚖️ หนัก: <strong id="fruitWeight">43 กรัม</strong></div>
+            </div>
+          </div>
+        </div>
+        <div id="fruitDesc" class="fruit-narrative">
+          พัฒนาการของลูกน้อยประจำสัปดาห์...
+        </div>
+      </section>
+
+      <!-- Module 2: Personalized Medical Milestones Timeline -->
       <section class="card">
-        <h2 class="card-title">
-          <span class="icon">🩺</span> ตารางนัดตรวจครรภ์เฉพาะบุคคล
-        </h2>
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">
-          คำนวณช่วงสัปดาห์ทางการแพทย์เป็นวันนัดจริงบนปฏิทินอิงตาม LMP ของคุณแม่
+        <div class="card-title">
+          <div class="card-title-left">
+            <span class="icon">🩺</span>
+            <span>ตารางตรวจครรภ์สำคัญ (ACOG)</span>
+          </div>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          คำนวณช่วงวันที่ตามปฏิทินจริงเฉพาะบุคคล พร้อมบันทึกรายการที่ตรวจแล้ว
         </p>
-        <div id="milestoneTimeline" class="milestone-timeline">
-          <!-- Milestones rendered by app.js -->
+        <div id="milestoneTimeline" class="milestone-list">
+          <!-- Rendered dynamically -->
         </div>
       </section>
 
-      <!-- Companion Module 3: Weight Gain & BMI Tracker -->
+      <!-- Module 3: Weight Gain & BMI Tracker -->
       <section class="card">
-        <h2 class="card-title">
-          <span class="icon">⚖️</span> วิเคราะห์น้ำหนัก & BMI ก่อนตั้งครรภ์
-        </h2>
-        <div class="grid-inputs-two">
-          <div class="form-group">
-            <label for="weightInput" class="form-label">น้ำหนักก่อนตั้งครรภ์ (กก.)</label>
-            <input type="number" id="weightInput" class="number-input" value="55" min="30" max="200">
-          </div>
-          <div class="form-group">
-            <label for="heightInput" class="form-label">ส่วนสูง (ซม.)</label>
-            <input type="number" id="heightInput" class="number-input" value="160" min="100" max="220">
+        <div class="card-title">
+          <div class="card-title-left">
+            <span class="icon">⚖️</span>
+            <span>ประเมิน BMI & เกณฑ์น้ำหนักคุณแม่</span>
           </div>
         </div>
 
-        <div class="bmi-result-box">
-          <div style="font-size: 0.8rem; color: var(--text-muted);">ค่า BMI ก่อนตั้งครรภ์</div>
-          <div id="bmiValDisplay" class="bmi-val-display">21.5</div>
-          <div id="bmiCategoryBadge" class="bmi-category-badge" style="background: #dcfce7; color: #15803d;">
-            น้ำหนักตามเกณฑ์ปกติ (Normal)
+        <div class="bmi-grid">
+          <div class="form-group">
+            <label class="form-label" style="font-size:0.75rem;">ส่วนสูง (ซม.)</label>
+            <input type="number" id="heightInput" class="input-field" value="160" min="100" max="220">
           </div>
-          <div class="weight-target-box">
-            <div class="weight-target-title">🎯 เกณฑ์น้ำหนักรวมที่ควรเพิ่มตลอดการตั้งครรภ์ (ACOG)</div>
-            <div id="weightTargetVal" class="weight-target-val">11.5 - 16.0 กิโลกรัม</div>
+          <div class="form-group">
+            <label class="form-label" style="font-size:0.75rem;">นน. ก่อนท้อง (กก.)</label>
+            <input type="number" id="weightPreInput" class="input-field" value="52" min="30" max="200" step="0.5">
           </div>
+          <div class="form-group">
+            <label class="form-label" style="font-size:0.75rem;">นน. ปัจจุบัน (กก.)</label>
+            <input type="number" id="weightCurrentInput" class="input-field" value="55" min="30" max="200" step="0.5">
+          </div>
+        </div>
+
+        <div class="bmi-calc-box">
+          <div style="font-size: 0.78rem; color: var(--text-muted);">ดัชนีมวลกายก่อนตั้งครรภ์ (Pre-pregnancy BMI)</div>
+          <div id="bmiValDisplay" class="bmi-score">20.3</div>
+          <div id="bmiCategoryBadge" class="bmi-tag" style="background:#dcfce7; color:#15803d;">
+            น้ำหนักตามเกณฑ์ปกติ (Normal BMI)
+          </div>
+          
+          <div class="gain-guide-box">
+            <div class="gain-guide-title">🎯 เกณฑ์น้ำหนักรวมที่ควรขึ้นตลอดการตั้งครรภ์ (ACOG)</div>
+            <div id="weightTargetVal" class="gain-guide-val">11.5 - 16.0 กิโลกรัม</div>
+            <div id="currentGainAnalysis" class="current-gain-analysis">
+              กำลังวิเคราะห์การขึ้นของน้ำหนัก...
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Module 4: Fetal Kick Counter Tool -->
+      <section class="card kick-box">
+        <div class="card-title-left" style="justify-content:center; color:#86198f;">
+          <span class="icon">🦶</span>
+          <strong style="font-size:1rem;">นับลูกดิ้น (ACOG Count-to-10)</strong>
+        </div>
+        <p style="font-size:0.78rem; color:#701a75; margin-top:0.25rem;">
+          แนะนำช่วง 28+ สัปดาห์ขึ้นไป นับให้ครบ 10 ครั้งภายใน 2 ชั่วโมง
+        </p>
+
+        <div id="kickCountDisplay" class="kick-counter-display">0</div>
+        <div id="kickTimerDisplay" style="font-size:0.8rem; color:#86198f; font-weight:600;">
+          เริ่มนับเวลาเมื่อกดบันทึกครั้งแรก
+        </div>
+
+        <div class="kick-actions">
+          <button id="btnKickAdd" class="btn-kick-tap">
+            <span>+1</span> ดิ้นแล้ว!
+          </button>
+          <button id="btnKickReset" class="btn-kick-reset">
+            รีเซ็ต
+          </button>
         </div>
       </section>
 
     </main>
 
-    <!-- Footer Section -->
+    <!-- App Footer -->
     <footer class="app-footer">
-      <p>© PreggoCare - ACOG Clinical Guidelines Companion</p>
-      <p style="margin-top: 0.2rem; font-size: 0.7rem; opacity: 0.8;">
-        ข้อมูลและตารางเวลาเปรียบเทียบใช้เพื่อการคำนวณเบื้องต้น ควรปรึกษาแพทย์สูตินรีแพทย์ผู้ดูแลเพื่อการวินิจฉัยแม่นยำที่สุด
+      <p>© PreggoCare - ACOG Guidelines Clinical Pregnancy Tool</p>
+      <p style="margin-top: 0.25rem; font-size: 0.7rem;">
+        ข้อมูลการคำนวณและคำแนะนำใช้เป็นแนวทางเบื้องต้น ควรปรึกษาแพทย์สูตินรีแพทย์ผู้ดูแลเพื่อการประเมินที่แม่นยำที่สุด
       </p>
     </footer>
 
+    <!-- Toast Notification Element -->
+    <div id="toastBox" class="toast-box">คัดลอกข้อมูลเรียบร้อยแล้ว</div>
+
   </div>
 
-  <script src="app.js"></script>
+  <!-- Application Logic -->
+  <script>
+    /**
+     * PreggoCare - Single-file Integrated Application Core
+     */
+
+    // 1. Dataset: 1 to 40 Weeks Baby Fruit & Development
+    const BABY_WEEKLY_DATA = {
+      1: { fruit: "ไข่ตกจิ๋ว", emoji: "✨", length: 0.1, weight: 0, desc: "เริ่มต้นเตรียมความพร้อมของรังไข่และเยื่อบุโพรงมดลูก" },
+      2: { fruit: "เซลล์ปฏิสนธิ", emoji: "🔬", length: 0.2, weight: 0, desc: "การปฏิสนธิสมบูรณ์ เกิดเป็นเซลล์ไซโกตเริ่มแบ่งตัวอย่างรวดเร็ว" },
+      3: { fruit: "จุดตัวอ่อน", emoji: "🌱", length: 0.3, weight: 0.1, desc: "ตัวอ่อนเดินทางมาฝังตัวในโพรงมดลูกอย่างปลอดภัย" },
+      4: { fruit: "เมล็ดป็อปปี้", emoji: "🫐", length: 0.4, weight: 0.2, desc: "เริ่มสร้างถุงการตั้งครรภ์ รก และหลอดประสาทตัวอ่อน" },
+      5: { fruit: "เมล็ดงา", emoji: "🫘", length: 0.6, weight: 0.4, desc: "หัวใจดวงจิ๋วเริ่มก่อตัวและเริ่มเต้นเป็นจังหวะแรก" },
+      6: { fruit: "เมล็ดถั่วเลนทิล", emoji: "🫛", length: 0.8, weight: 0.8, desc: "เริ่มสร้างตุ่มแขน ขา จมูก และตาอย่างชัดเจนขึ้น" },
+      7: { fruit: "บลูเบอร์รี", emoji: "🫐", length: 1.3, weight: 1.0, desc: "สมองแบ่งออกเป็น 2 ซีก ตับเริ่มสร้างเซลล์เม็ดเลือดแดง" },
+      8: { fruit: "ราสเบอร์รี", emoji: "🍓", length: 1.6, weight: 1.5, desc: "นิ้วมือและนิ้วเท้าเริ่มแยกออกจากกัน ข้อต่อขยับได้เล็กน้อย" },
+      9: { fruit: "องุ่นเขียว", emoji: "🍇", length: 2.3, weight: 2.0, desc: "หัวใจแบ่ง 4 ห้องสมบูรณ์ เริ่มมีปุ่มฟันน้ำนมใต้เหงือก" },
+      10: { fruit: "ผลอินทผลัม", emoji: "🫐", length: 3.1, weight: 4.0, desc: "พ้นระยะตัวอ่อนเข้าสู่ระยะ 'ทารกในครรภ์' (Fetus) อย่างเป็นทางการ" },
+      11: { fruit: "ผลมะเดื่อฝรั่ง", emoji: "🍈", length: 4.1, weight: 7.0, desc: "ทารกยืดตัวตรงขึ้น สามารถกลืนน้ำคร่ำและขยับแขนขาได้" },
+      12: { fruit: "มะนาวแป้น", emoji: "🍋", length: 5.4, weight: 14.0, desc: "อวัยวะครบถ้วน เล็บเริ่มงอก ไตเริ่มผลิตและขับปัสสาวะ" },
+      13: { fruit: "ลูกพีช", emoji: "🍑", length: 7.4, weight: 23.0, desc: "มีลายนิ้วมือเฉพาะตัว อวัยวะเพศภายนอกเริ่มพัฒนา" },
+      14: { fruit: "มะนาวเลมอน", emoji: "🍋", length: 8.7, weight: 43.0, desc: "เข้าสู่ไตรมาสที่ 2! ทารกฝึกดูดนิ้วและแสดงสีหน้าได้" },
+      15: { fruit: "ผลแอปเปิ้ล", emoji: "🍎", length: 10.1, weight: 70.0, desc: "ผิวหนังบางใส เริ่มรับรู้แสงสว่างที่ส่องผ่านหน้าท้องแม่" },
+      16: { fruit: "อะโวคาโด", emoji: "🥑", length: 11.6, weight: 100.0, desc: "กล้ามเนื้อหลังแข็งแรงขึ้น สามารถตั้งศีรษะได้ตรงขึ้น" },
+      17: { fruit: "หัวหอมใหญ่", emoji: "🧅", length: 13.0, weight: 140.0, desc: "กระดูกเริ่มแข็งตัว สะสมไขมันใต้ผิวหนังเพิ่มความอบอุ่น" },
+      18: { fruit: "พริกหวาน", emoji: "🫑", length: 14.2, weight: 190.0, desc: "หูพัฒนาสมบูรณ์ ได้ยินเสียงหัวใจและเสียงพูดคุยของคุณแม่" },
+      19: { fruit: "มะเขือเทศ", emoji: "🍅", length: 15.3, weight: 240.0, desc: "สร้างไขหุ้มกาย (Vernix) ปกป้องผิวบอบบางจากน้ำคร่ำ" },
+      20: { fruit: "กล้วยหอม", emoji: "🍌", length: 25.6, weight: 300.0, desc: "ครึ่งทางของการตั้งครรภ์! แม่เริ่มรู้สึกถึงการดิ้นตอดชัดเจน" },
+      21: { fruit: "แครอท", emoji: "🥕", length: 26.7, weight: 360.0, desc: "ระบบย่อยอาหารทำงาน ทารกกลืนน้ำคร่ำฝึกการดูดซึม" },
+      22: { fruit: "มะละกอสุกจิ๋ว", emoji: "🥭", length: 27.8, weight: 430.0, desc: "ขนคิ้วและขนตาขึ้นชัดเจน ประสาทสัมผัสรับรู้การสัมผัสได้ดี" },
+      23: { fruit: "มะม่วงน้ำดอกไม้", emoji: "🥭", length: 28.9, weight: 501.0, desc: "ปอดเริ่มสร้างสารลดแรงตึงผิว ซ้อมการหายใจเป็นจังหวะ" },
+      24: { fruit: "ข้าวโพดหวาน", emoji: "🌽", length: 30.0, weight: 600.0, desc: "ตอบสนองต่อเสียงดนตรีและเสียงพ่อแม่อย่างกระตือรือร้น" },
+      25: { fruit: "หัวไชเท้า", emoji: "🥬", length: 34.6, weight: 660.0, desc: "ผิวหนังเริ่มหนาขึ้นและมีสีชมพูระเรื่อจากหลอดเลือดฝอย" },
+      26: { fruit: "บวบหอม", emoji: "🥒", length: 35.6, weight: 760.0, desc: "ทารกลืมตาและกะพริบตาได้แล้ว สมองทำงานประสานกันดีขึ้น" },
+      27: { fruit: "ดอกกะหล่ำ", emoji: "🥦", length: 36.6, weight: 875.0, desc: "มีวงจรการหลับและการตื่นที่ชัดเจน อาจมีอาการสะอึกให้แม่รู้สึก" },
+      28: { fruit: "มะเขือยาว", emoji: "🍆", length: 37.6, weight: 1000.0, desc: "ก้าวสู่ไตรมาสที่ 3! หนัก 1 กิโลกรัมแล้ว เริ่มหมุนศีรษะลง" },
+      29: { fruit: "ฟักทองจิ๋ว", emoji: "🎃", length: 38.6, weight: 1150.0, desc: "สมองพัฒนาล้านๆ เซลล์ สะสมไขมันและแร่ธาตุสำคัญ" },
+      30: { fruit: "กะหล่ำปลี", emoji: "🥬", length: 39.9, weight: 1300.0, desc: "ขยับแขนขาเตะต่อยอย่างทรงพลัง พื้นที่ในมดลูกเริ่มกระชับขึ้น" },
+      31: { fruit: "มะพร้าวอ่อน", emoji: "🥥", length: 41.1, weight: 1500.0, desc: "ประสาทสัมผัสทั้ง 5 ครบถ้วน สามารถหันหาแสงไฟได้" },
+      32: { fruit: "แคนตาลูปจิ๋ว", emoji: "🍈", length: 42.4, weight: 1700.0, desc: "เล็บยาวถึงปลายนิ้ว ซ้อมดูดนมและกลืนอย่างชำนาญ" },
+      33: { fruit: "สับปะรด", emoji: "🍍", length: 43.7, weight: 1900.0, desc: "รับภูมิคุ้มกันแอนติบอดีจากคุณแม่ผ่านทางรกอย่างเต็มที่" },
+      34: { fruit: "ผลเมลอน", emoji: "🍈", length: 45.0, weight: 2150.0, desc: "ปอดและระบบประสาทเกือบสมบูรณ์เต็มที่ มีโอกาสรอดสูงมากหากคลอด" },
+      35: { fruit: "ฟักทองบัตเตอร์นัท", emoji: "🎃", length: 46.2, weight: 2400.0, desc: "ไขมันใต้ผิวแน่นนุ่ม ผิวหนังเรียบเนียนขึ้นอย่างเห็นได้ชัด" },
+      36: { fruit: "ผักกาดขาวใหญ่", emoji: "🥬", length: 47.4, weight: 2600.0, desc: "ศีรษะเริ่มเคลื่อนลงสู่อุ้งเชิงกราน เตรียมพร้อมสำหรับการคลอด" },
+      37: { fruit: "แตงไทย", emoji: "🍈", length: 48.6, weight: 2850.0, desc: "ครบกำหนดระยะแรก (Early Term)! ปอดและอวัยวะพร้อมทำงานสมบูรณ์" },
+      38: { fruit: "ฟักทองญี่ปุ่น", emoji: "🎃", length: 49.8, weight: 3100.0, desc: "อวัยวะทุกระบบพร้อม 100% สำหรับการลืมตาดูโลกภายนอก" },
+      39: { fruit: "แตงโมไซส์กลาง", emoji: "🍉", length: 50.7, weight: 3300.0, desc: "รกยังคงส่งอาหารและออกซิเจน รอสัญญาณวันคลอดจริง" },
+      40: { fruit: "แตงโมสมบูรณ์", emoji: "🍉", length: 51.2, weight: 3400.0, desc: "ครบกำหนดคลอด 40 สัปดาห์สมบูรณ์แบบ! พร้อมต้อนรับลูกน้อยสู่โลกกว้าง" }
+    };
+
+    // 2. Clinical Medical Milestones
+    const CLINICAL_MILESTONES = [
+      {
+        id: "screening",
+        title: "ตรวจคัดกรองโครโมโซม & ดาวน์ซินโดรม",
+        icon: "🔬",
+        startWeek: 11,
+        endWeek: 13,
+        endDayOffset: 6,
+        desc: "เจาะเลือด NIPT หรืออัลตราซาวด์วัดความหนาต้นคอทารก (NT Scan)"
+      },
+      {
+        id: "anomaly",
+        title: "อัลตราซาวด์สแกนอวัยวะอย่างละเอียด (Anomaly Scan)",
+        icon: "👶",
+        startWeek: 18,
+        endWeek: 22,
+        endDayOffset: 6,
+        desc: "ตรวจดูโครงสร้างสมอง หัวใจ กระดูกสันหลัง นิ้วมือ และเพศของทารก"
+      },
+      {
+        id: "gct",
+        title: "ตรวจคัดกรองเบาหวานขณะตั้งครรภ์ (GCT / OGTT)",
+        icon: "🩸",
+        startWeek: 24,
+        endWeek: 28,
+        endDayOffset: 6,
+        desc: "ดื่มน้ำตาลกลูโคสและตรวจระดับน้ำตาลในเลือดเพื่อความปลอดภัย"
+      },
+      {
+        id: "tdap",
+        title: "ฉีดวัคซีนคอตีบ บาดทะยัก ไอกรน (Tdap)",
+        icon: "💉",
+        startWeek: 27,
+        endWeek: 36,
+        endDayOffset: 6,
+        desc: "สร้างภูมิคุ้มกันส่งผ่านรกไปปกป้องลูกน้อยหลังคลอด"
+      },
+      {
+        id: "gbs",
+        title: "ตรวจเพาะเชื้อแบคทีเรีย GBS ช่องคลอด",
+        icon: "🧫",
+        startWeek: 35,
+        endWeek: 37,
+        endDayOffset: 6,
+        desc: "ป้องกันการติดเชื้อ Group B Streptococcus สู่ทารกขณะคลอดธรรมชาติ"
+      },
+      {
+        id: "nst",
+        title: "ตรวจสุขภาพทารกและเตรียมตัวคลอด (NST / Term Assessment)",
+        icon: "🏥",
+        startWeek: 38,
+        endWeek: 40,
+        endDayOffset: 6,
+        desc: "ตรวจวัดเสียงหัวใจทารกและการบีบตัวของมดลูก เตรียมความพร้อมวันคลอด"
+      }
+    ];
+
+    // 3. Application State & Storage Key
+    const STORAGE_KEY = "preggocare_storage_v2";
+    
+    let state = {
+      mode: 'LMP', // 'LMP' | 'EDC' | 'US'
+      lmpDate: '',
+      edcDate: '',
+      usDate: '',
+      usWeeks: 8,
+      usDays: 0,
+      height: 160,
+      weightPre: 52,
+      weightCurrent: 55,
+      viewingWeek: 14,
+      completedMilestones: {},
+      kickCount: 0,
+      kickStartTime: null
+    };
+
+    // 4. Helper Date Utilities
+    function parseDate(dateStr) {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3 || isNaN(parts[0]) || isNaN(parts[1]) || isNaN(parts[2])) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function formatDateISO(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return '';
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateThai(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return '-- -- ----';
+      const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const d = dateObj.getDate();
+      const m = thaiMonths[dateObj.getMonth()];
+      const y = dateObj.getFullYear() + 543;
+      return `${d} ${m} ${y}`;
+    }
+
+    function addDays(dateObj, days) {
+      const res = new Date(dateObj);
+      res.setDate(res.getDate() + days);
+      return res;
+    }
+
+    function diffInDays(dateA, dateB) {
+      const utc1 = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+      const utc2 = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+      return Math.floor((utc1 - utc2) / (1000 * 60 * 60 * 24));
+    }
+
+    // 5. Local Storage Persistence
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Safe fallback for restricted storage environments
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        // Ignore fallback
+      }
+    }
+
+    // 6. Clinical Calculation Engine
+    function calculatePregnancy() {
+      const today = new Date();
+      let lmp = null;
+      let edc = null;
+      let isValid = true;
+      let alertMsg = "";
+
+      if (state.mode === 'LMP') {
+        lmp = parseDate(state.lmpDate);
+        if (!lmp) {
+          isValid = false;
+        } else {
+          edc = addDays(lmp, 280);
+        }
+      } else if (state.mode === 'EDC') {
+        edc = parseDate(state.edcDate);
+        if (!edc) {
+          isValid = false;
+        } else {
+          lmp = addDays(edc, -280);
+        }
+      } else if (state.mode === 'US') {
+        const usDate = parseDate(state.usDate);
+        if (!usDate) {
+          isValid = false;
+        } else {
+          const usDaysTotal = (Number(state.usWeeks) * 7) + Number(state.usDays);
+          lmp = addDays(usDate, -usDaysTotal);
+          edc = addDays(lmp, 280);
+        }
+      }
+
+      if (!isValid || !lmp || !edc) {
+        return { isValid: false, alertMsg: "กรุณาเลือกวันที่ให้ถูกต้อง" };
+      }
+
+      // Check future LMP
+      const daysFromLmp = diffInDays(today, lmp);
+      if (daysFromLmp < 0) {
+        return {
+          isValid: false,
+          alertMsg: "วันที่เลือกอยู่ในอนาคต กรุณาระบุวันที่ที่เกิดขึ้นแล้ว",
+          lmp, edc
+        };
+      }
+
+      const gaWeeks = Math.floor(daysFromLmp / 7);
+      const gaDays = daysFromLmp % 7;
+      const daysRemaining = diffInDays(edc, today);
+      const progressPercent = Math.min(100, Math.max(0, (daysFromLmp / 280) * 100));
+
+      if (gaWeeks > 42) {
+        alertMsg = "อายุครรภ์เกิน 42 สัปดาห์ (Post-term) แนะนำให้พบแพทย์โดยเร็วเพื่อตรวจประเมินอย่างใกล้ชิด";
+      }
+
+      return {
+        isValid: true,
+        alertMsg,
+        lmp,
+        edc,
+        daysFromLmp,
+        gaWeeks,
+        gaDays,
+        daysRemaining,
+        progressPercent
+      };
+    }
+
+    // 7. Render UI
+    function renderApp() {
+      const calc = calculatePregnancy();
+      const alertBanner = document.getElementById('alertBanner');
+      const alertMessage = document.getElementById('alertMessage');
+
+      // Update Form Controls
+      document.getElementById('lmpInput').value = state.lmpDate || '';
+      document.getElementById('edcInput').value = state.edcDate || '';
+      document.getElementById('usDateInput').value = state.usDate || '';
+      document.getElementById('usWeeksInput').value = state.usWeeks || 8;
+      document.getElementById('usDaysInput').value = state.usDays || 0;
+
+      document.getElementById('heightInput').value = state.height;
+      document.getElementById('weightPreInput').value = state.weightPre;
+      document.getElementById('weightCurrentInput').value = state.weightCurrent;
+
+      // Handle Validation Alerts
+      if (!calc.isValid || calc.alertMsg) {
+        alertBanner.style.display = 'flex';
+        alertMessage.innerText = calc.alertMsg || 'กรุณากรอกวันที่ให้ถูกต้อง';
+      } else {
+        alertBanner.style.display = 'none';
+      }
+
+      if (!calc.isValid) {
+        document.getElementById('gaCompactDisplay').innerText = "--w +--d";
+        document.getElementById('gaSubtextDisplay').innerText = "(-- สัปดาห์ + -- วัน)";
+        document.getElementById('metricEdcDisplay').innerText = "-- -- ----";
+        document.getElementById('metricCountdownDisplay').innerText = "-- วัน";
+        document.getElementById('progressFill').style.width = "0%";
+        document.getElementById('progressPercentDisplay').innerText = "0%";
+        return;
+      }
+
+      // Safe Display Values
+      const currentWeeks = Math.max(0, calc.gaWeeks);
+      const currentDays = Math.max(0, calc.gaDays);
+
+      document.getElementById('gaCompactDisplay').innerText = `${currentWeeks}w +${currentDays}d`;
+      document.getElementById('gaSubtextDisplay').innerText = `(${currentWeeks} สัปดาห์ + ${currentDays} วัน)`;
+      document.getElementById('metricEdcDisplay').innerText = formatDateThai(calc.edc);
+      
+      if (calc.daysRemaining > 0) {
+        document.getElementById('metricCountdownDisplay').innerText = `${calc.daysRemaining} วัน`;
+      } else if (calc.daysRemaining === 0) {
+        document.getElementById('metricCountdownDisplay').innerText = `วันนี้! 🎉`;
+      } else {
+        document.getElementById('metricCountdownDisplay').innerText = `เกินกำหนด ${Math.abs(calc.daysRemaining)} วัน`;
+      }
+
+      // Trimester Badge
+      const triBadge = document.getElementById('trimesterBadge');
+      if (currentWeeks < 14) {
+        triBadge.className = 'trimester-pill tri-t1';
+        triBadge.innerHTML = '<span>🌱</span> ไตรมาสที่ 1 (T1: < 14 สัปดาห์)';
+      } else if (currentWeeks < 28) {
+        triBadge.className = 'trimester-pill tri-t2';
+        triBadge.innerHTML = '<span>🌸</span> ไตรมาสที่ 2 (T2: 14 - 27 สัปดาห์)';
+      } else if (currentWeeks < 37) {
+        triBadge.className = 'trimester-pill tri-t3';
+        triBadge.innerHTML = '<span>✨</span> ไตรมาสที่ 3 (T3: 28 - 36 สัปดาห์)';
+      } else if (currentWeeks <= 41) {
+        triBadge.className = 'trimester-pill tri-term';
+        triBadge.innerHTML = '<span>🎉</span> ครบกำหนดคลอด (Full Term: 37-41 สัปดาห์)';
+      } else {
+        triBadge.className = 'trimester-pill tri-post';
+        triBadge.innerHTML = '<span>⚠️</span> เกินกำหนด (Post-Term: 42+ สัปดาห์)';
+      }
+
+      // Progress Bar
+      document.getElementById('progressFill').style.width = `${calc.progressPercent.toFixed(1)}%`;
+      document.getElementById('progressPercentDisplay').innerText = `${calc.progressPercent.toFixed(1)}%`;
+      document.getElementById('progressWeekDisplay').innerText = `${currentWeeks}/40 สัปดาห์`;
+
+      // Render Modules
+      renderBabyFruitModule(currentWeeks);
+      renderMilestonesModule(calc.lmp, currentWeeks);
+      renderBMIModule(currentWeeks);
+      renderKickCounter();
+    }
+
+    // 8. Module: Baby Fruit Weekly Explorer
+    function renderBabyFruitModule(activeGaWeeks) {
+      if (!state.viewingWeek || state.viewingWeek < 1) {
+        state.viewingWeek = Math.min(40, Math.max(1, activeGaWeeks || 1));
+      }
+
+      const w = state.viewingWeek;
+      const fruitInfo = BABY_WEEKLY_DATA[w] || BABY_WEEKLY_DATA[1];
+
+      document.getElementById('displayWeekTitle').innerText = `สัปดาห์ที่ ${w} ${w === activeGaWeeks ? '(สัปดาห์นี้)' : ''}`;
+      document.getElementById('fruitEmoji').innerText = fruitInfo.emoji;
+      document.getElementById('fruitName').innerText = `ขนาดเท่า "${fruitInfo.fruit}"`;
+      document.getElementById('fruitLength').innerText = `${fruitInfo.length} ซม.`;
+      document.getElementById('fruitWeight').innerText = fruitInfo.weight >= 1000 ? `${(fruitInfo.weight / 1000).toFixed(2)} กก.` : `${fruitInfo.weight} กรัม`;
+      document.getElementById('fruitDesc').innerText = fruitInfo.desc;
+
+      // Stepper Controls
+      document.getElementById('btnPrevWeek').disabled = (w <= 1);
+      document.getElementById('btnNextWeek').disabled = (w >= 40);
+
+      const resetBtn = document.getElementById('btnResetToCurrentWeek');
+      if (activeGaWeeks > 0 && w !== activeGaWeeks) {
+        resetBtn.style.display = 'inline-block';
+      } else {
+        resetBtn.style.display = 'none';
+      }
+    }
+
+    // 9. Module: Medical Milestones
+    function renderMilestonesModule(lmpDate, currentWeeks) {
+      const container = document.getElementById('milestoneTimeline');
+      container.innerHTML = '';
+
+      if (!lmpDate) {
+        container.innerHTML = '<div style="text-align:center; color:var(--text-light); padding:1rem;">กรุณาระบุข้อมูลเพื่อแสดงตารางนัด</div>';
+        return;
+      }
+
+      CLINICAL_MILESTONES.forEach(m => {
+        const startDate = addDays(lmpDate, m.startWeek * 7);
+        const endDate = addDays(lmpDate, (m.endWeek * 7) + m.endDayOffset);
+        
+        const isCurrent = currentWeeks >= m.startWeek && currentWeeks <= m.endWeek;
+        const isDone = !!state.completedMilestones[m.id];
+
+        const item = document.createElement('div');
+        item.className = `milestone-row ${isCurrent ? 'current-active' : ''} ${isDone ? 'completed' : ''}`;
+        item.innerHTML = `
+          <div class="milestone-ico">${m.icon}</div>
+          <div class="milestone-body">
+            <div class="milestone-heading">
+              <span>${m.title}</span>
+              ${isCurrent ? '<span class="milestone-badge-current">ช่วงสัปดาห์นี้</span>' : ''}
+            </div>
+            <div class="milestone-target-week">สัปดาห์ที่ ${m.startWeek} - ${m.endWeek}</div>
+            <div class="milestone-dates">📅 ${formatDateThai(startDate)} - ${formatDateThai(endDate)}</div>
+            <div class="milestone-info">${m.desc}</div>
+            <button class="milestone-check-btn ${isDone ? 'checked' : ''}" data-id="${m.id}">
+              ${isDone ? '✓ ตรวจเรียบร้อยแล้ว' : '○ ทำเครื่องหมายว่าตรวจแล้ว'}
+            </button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      // Bind Checklist events
+      container.querySelectorAll('.milestone-check-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.currentTarget.getAttribute('data-id');
+          state.completedMilestones[id] = !state.completedMilestones[id];
+          saveState();
+          renderApp();
+          showToast(state.completedMilestones[id] ? "บันทึกการตรวจเรียบร้อย" : "ยกเลิกเครื่องหมายแล้ว");
+        });
+      });
+    }
+
+    // 10. Module: BMI & Weight Gain Tracker
+    function renderBMIModule(currentWeeks) {
+      const h = parseFloat(state.height);
+      const wPre = parseFloat(state.weightPre);
+      const wCur = parseFloat(state.weightCurrent);
+
+      const bmiDisplay = document.getElementById('bmiValDisplay');
+      const badge = document.getElementById('bmiCategoryBadge');
+      const targetVal = document.getElementById('weightTargetVal');
+      const currentGainAnalysis = document.getElementById('currentGainAnalysis');
+
+      if (isNaN(h) || isNaN(wPre) || h <= 0 || wPre <= 0) {
+        bmiDisplay.innerText = '-';
+        badge.innerText = 'กรุณากรอกส่วนสูงและน้ำหนักให้ครบ';
+        badge.style.background = '#f1f5f9';
+        badge.style.color = '#64748b';
+        targetVal.innerText = '- กิโลกรัม';
+        currentGainAnalysis.innerText = '';
+        return;
+      }
+
+      const hMeters = h / 100;
+      const bmi = (wPre / (hMeters * hMeters)).toFixed(1);
+      bmiDisplay.innerText = bmi;
+
+      let minGain = 11.5, maxGain = 16.0;
+      let gainPerWeekT2T3 = 0.42;
+
+      if (bmi < 18.5) {
+        badge.style.background = '#e0f2fe'; badge.style.color = '#0369a1';
+        badge.innerText = 'น้ำหนักต่ำกว่าเกณฑ์ (Underweight)';
+        minGain = 12.5; maxGain = 18.0; gainPerWeekT2T3 = 0.51;
+      } else if (bmi <= 24.9) {
+        badge.style.background = '#dcfce7'; badge.style.color = '#15803d';
+        badge.innerText = 'น้ำหนักตามเกณฑ์ปกติ (Normal BMI)';
+        minGain = 11.5; maxGain = 16.0; gainPerWeekT2T3 = 0.42;
+      } else if (bmi <= 29.9) {
+        badge.style.background = '#fef3c7'; badge.style.color = '#b45309';
+        badge.innerText = 'น้ำหนักเกินเกณฑ์ (Overweight)';
+        minGain = 7.0; maxGain = 11.5; gainPerWeekT2T3 = 0.28;
+      } else {
+        badge.style.background = '#fee2e2'; badge.style.color = '#b91c1c';
+        badge.innerText = 'ภาวะอ้วน (Obese)';
+        minGain = 5.0; maxGain = 9.0; gainPerWeekT2T3 = 0.22;
+      }
+
+      targetVal.innerText = `${minGain.toFixed(1)} - ${maxGain.toFixed(1)} กิโลกรัม`;
+
+      // Dynamic trajectory analysis
+      if (!isNaN(wCur) && wCur > 0 && currentWeeks >= 0) {
+        const actualGain = (wCur - wPre).toFixed(1);
+        let expectedGain = 0;
+        if (currentWeeks <= 13) {
+          expectedGain = 1.0; // 0.5 - 2.0 kg in T1
+        } else {
+          expectedGain = 1.5 + ((currentWeeks - 13) * gainPerWeekT2T3);
+        }
+
+        const diff = (actualGain - expectedGain).toFixed(1);
+        let analysisText = `ปัจจุบันขึ้นมาแล้ว <strong>${actualGain >= 0 ? '+' + actualGain : actualGain} กก.</strong> (เกณฑ์เฉลี่ย ณ สัปดาห์นี้ ~${expectedGain.toFixed(1)} กก.)`;
+        
+        if (Math.abs(diff) <= 1.5) {
+          analysisText += ` <span style="color:#10b981;">✓ อยู่ในเกณฑ์เหมาะสม</span>`;
+        } else if (diff > 1.5) {
+          analysisText += ` <span style="color:#f59e0b;">(เพิ่มขึ้นเร็วกว่าเกณฑ์เล็กน้อย)</span>`;
+        } else {
+          analysisText += ` <span style="color:#0284c7;">(เพิ่มขึ้นช้ากว่าเกณฑ์เล็กน้อย)</span>`;
+        }
+        currentGainAnalysis.innerHTML = analysisText;
+      }
+    }
+
+    // 11. Module: Kick Counter Logic
+    function renderKickCounter() {
+      document.getElementById('kickCountDisplay').innerText = state.kickCount;
+      const timerDisplay = document.getElementById('kickTimerDisplay');
+      
+      if (state.kickCount === 0) {
+        timerDisplay.innerText = "เริ่มนับเวลาเมื่อกดบันทึกครั้งแรก";
+      } else if (state.kickCount >= 10) {
+        timerDisplay.innerHTML = "🎉 <strong style='color:#16a34a;'>ครบ 10 ครั้งแล้ว! ลูกน้อยแข็งแรงดี</strong>";
+      } else if (state.kickStartTime) {
+        const start = new Date(state.kickStartTime);
+        timerDisplay.innerText = `เริ่มนับเมื่อ ${start.getHours().toString().padStart(2,'0')}:${start.getMinutes().toString().padStart(2,'0')} น. (เป้าหมาย 10 ครั้ง)`;
+      }
+    }
+
+    // 12. Toast Helper
+    let toastTimeout = null;
+    function showToast(msg) {
+      const t = document.getElementById('toastBox');
+      t.innerText = msg;
+      t.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        t.classList.remove('show');
+      }, 2500);
+    }
+
+    // 13. Event Listeners & Initialization
+    function setupEventListeners() {
+      // Header Date Display
+      document.getElementById('todayDisplay').innerText = formatDateThai(new Date());
+
+      // Tabs Switcher
+      const tabLMP = document.getElementById('tabLMP');
+      const tabEDC = document.getElementById('tabEDC');
+      const tabUS = document.getElementById('tabUS');
+      const groupLMP = document.getElementById('groupLMP');
+      const groupEDC = document.getElementById('groupEDC');
+      const groupUS = document.getElementById('groupUS');
+
+      function switchMode(newMode) {
+        state.mode = newMode;
+        [tabLMP, tabEDC, tabUS].forEach(t => t.classList.remove('active'));
+        [groupLMP, groupEDC, groupUS].forEach(g => g.style.display = 'none');
+
+        if (newMode === 'LMP') {
+          tabLMP.classList.add('active');
+          groupLMP.style.display = 'block';
+        } else if (newMode === 'EDC') {
+          tabEDC.classList.add('active');
+          groupEDC.style.display = 'block';
+        } else {
+          tabUS.classList.add('active');
+          groupUS.style.display = 'block';
+        }
+        saveState();
+        renderApp();
+      }
+
+      tabLMP.addEventListener('click', () => switchMode('LMP'));
+      tabEDC.addEventListener('click', () => switchMode('EDC'));
+      tabUS.addEventListener('click', () => switchMode('US'));
+
+      // Date Inputs
+      document.getElementById('lmpInput').addEventListener('change', (e) => {
+        state.lmpDate = e.target.value;
+        const calc = calculatePregnancy();
+        if (calc.isValid) {
+          state.viewingWeek = calc.gaWeeks || 1;
+        }
+        saveState();
+        renderApp();
+      });
+
+      document.getElementById('edcInput').addEventListener('change', (e) => {
+        state.edcDate = e.target.value;
+        const calc = calculatePregnancy();
+        if (calc.isValid) {
+          state.viewingWeek = calc.gaWeeks || 1;
+        }
+        saveState();
+        renderApp();
+      });
+
+      document.getElementById('usDateInput').addEventListener('change', (e) => {
+        state.usDate = e.target.value;
+        saveState();
+        renderApp();
+      });
+
+      document.getElementById('usWeeksInput').addEventListener('input', (e) => {
+        state.usWeeks = parseInt(e.target.value, 10) || 0;
+        saveState();
+        renderApp();
+      });
+
+      document.getElementById('usDaysInput').addEventListener('input', (e) => {
+        state.usDays = parseInt(e.target.value, 10) || 0;
+        saveState();
+        renderApp();
+      });
+
+      // Weight & Height Inputs
+      document.getElementById('heightInput').addEventListener('input', (e) => {
+        state.height = parseFloat(e.target.value) || 0;
+        saveState();
+        renderApp();
+      });
+
+      document.getElementById('weightPreInput').addEventListener('input', (e) => {
+        state.weightPre = parseFloat(e.target.value) || 0;
+        saveState();
+        renderApp();
+      });
+
+      document.getElementById('weightCurrentInput').addEventListener('input', (e) => {
+        state.weightCurrent = parseFloat(e.target.value) || 0;
+        saveState();
+        renderApp();
+      });
+
+      // Baby Week Stepper
+      document.getElementById('btnPrevWeek').addEventListener('click', () => {
+        if (state.viewingWeek > 1) {
+          state.viewingWeek--;
+          renderBabyFruitModule(calculatePregnancy().gaWeeks);
+        }
+      });
+
+      document.getElementById('btnNextWeek').addEventListener('click', () => {
+        if (state.viewingWeek < 40) {
+          state.viewingWeek++;
+          renderBabyFruitModule(calculatePregnancy().gaWeeks);
+        }
+      });
+
+      document.getElementById('btnResetToCurrentWeek').addEventListener('click', () => {
+        const calc = calculatePregnancy();
+        state.viewingWeek = Math.min(40, Math.max(1, calc.gaWeeks || 1));
+        renderBabyFruitModule(calc.gaWeeks);
+      });
+
+      // Kick Counter
+      document.getElementById('btnKickAdd').addEventListener('click', () => {
+        if (state.kickCount === 0) {
+          state.kickStartTime = new Date().toISOString();
+        }
+        state.kickCount++;
+        saveState();
+        renderKickCounter();
+        if (state.kickCount === 10) {
+          showToast("🎉 ยอดเยี่ยม! นับครบ 10 ครั้งแล้วค่ะ");
+        }
+      });
+
+      document.getElementById('btnKickReset').addEventListener('click', () => {
+        state.kickCount = 0;
+        state.kickStartTime = null;
+        saveState();
+        renderKickCounter();
+        showToast("รีเซ็ตตัวนับลูกดิ้นแล้ว");
+      });
+
+      // Share / Copy Summary
+      document.getElementById('btnShareSummary').addEventListener('click', () => {
+        const calc = calculatePregnancy();
+        if (!calc.isValid) {
+          showToast("กรุณาระบุข้อมูลให้สมบูรณ์ก่อนคัดลอก");
+          return;
+        }
+        const text = `🌸 สรุปข้อมูลการตั้งครรภ์ PreggoCare\n` +
+          `• อายุครรภ์: ${calc.gaWeeks} สัปดาห์ + ${calc.gaDays} วัน\n` +
+          `• กำหนดคลอด (EDC): ${formatDateThai(calc.edc)}\n` +
+          `• นับถอยหลัง: อีก ${calc.daysRemaining} วัน\n` +
+          `• ทารกขนาดเท่า: ${BABY_WEEKLY_DATA[calc.gaWeeks]?.fruit || '-'}\n` +
+          `• ติดตามอย่างใกล้ชิดตามเกณฑ์มาตรฐาน ACOG`;
+        
+        // Copy to clipboard using textarea fallback
+        const el = document.createElement('textarea');
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+
+        showToast("คัดลอกสรุปข้อมูลเรียบร้อยแล้ว 📋");
+      });
+
+      // Print Button
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Reset All Data
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        // Default LMP: 14 weeks ago
+        const defaultLmp = addDays(new Date(), -98);
+        state = {
+          mode: 'LMP',
+          lmpDate: formatDateISO(defaultLmp),
+          edcDate: formatDateISO(addDays(defaultLmp, 280)),
+          usDate: formatDateISO(new Date()),
+          usWeeks: 8,
+          usDays: 0,
+          height: 160,
+          weightPre: 52,
+          weightCurrent: 55,
+          viewingWeek: 14,
+          completedMilestones: {},
+          kickCount: 0,
+          kickStartTime: null
+        };
+        switchMode('LMP');
+        showToast("รีเซ็ตข้อมูลเริ่มต้นเรียบร้อยแล้ว");
+      });
+    }
+
+    // Startup
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      
+      // If no LMP set yet, initialize sensible default (14 weeks ago)
+      if (!state.lmpDate) {
+        const defaultLmp = addDays(new Date(), -98);
+        state.lmpDate = formatDateISO(defaultLmp);
+        state.edcDate = formatDateISO(addDays(defaultLmp, 280));
+        state.usDate = formatDateISO(new Date());
+      }
+
+      setupEventListeners();
+      
+      // Activate Initial Tab
+      if (state.mode === 'EDC') {
+        document.getElementById('tabEDC').click();
+      } else if (state.mode === 'US') {
+        document.getElementById('tabUS').click();
+      } else {
+        document.getElementById('tabLMP').click();
+      }
+
+      renderApp();
+    });
+  </script>
 </body>
 </html>
