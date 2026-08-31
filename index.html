@@ -833,9 +833,16 @@
         </div>
       </div>
       <p class="tagline">ระบบคำนวณอายุครรภ์ & คู่มือดูแลครรภ์มาตรฐานสูติศาสตร์ (ACOG)</p>
-      <div class="realtime-pill">
-        <span>📅 วันนี้:</span>
-        <strong id="todayDisplay">-</strong>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;">
+        <div class="realtime-pill">
+          <span>📅 วันนี้:</span>
+          <strong id="todayDisplay">-</strong>
+        </div>
+        <div class="realtime-pill">
+          <span>🌐 ยอดเข้าชมทั้งหมด:</span>
+          <strong id="visitCountDisplay">...</strong>
+          <span>ครั้ง</span>
+        </div>
       </div>
     </header>
 
@@ -1079,7 +1086,75 @@
   </div>
 
   <!-- Application Logic -->
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Initialize Global Counter Service
+    async function initGlobalVisitCounter() {
+      const visitDisplay = document.getElementById('visitCountDisplay');
+      try {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'preggocare-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        if (!firebaseConfig) {
+          // Fallback if cloud configuration is not present
+          const localCount = (parseInt(localStorage.getItem('preggocare_global_visits') || '0', 10)) + 1;
+          localStorage.setItem('preggocare_global_visits', localCount.toString());
+          if (visitDisplay) visitDisplay.innerText = localCount.toLocaleString();
+          return;
+        }
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Authenticate before queries
+        let user = null;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const userCred = await signInWithCustomToken(auth, __initial_auth_token);
+          user = userCred.user;
+        } else {
+          const userCred = await signInAnonymously(auth);
+          user = userCred.user;
+        }
+
+        if (!user) return;
+
+        // Path for public global metrics
+        const counterDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'visit_stats');
+
+        // Increment visit count for this session
+        try {
+          const snap = await getDoc(counterDocRef);
+          if (!snap.exists()) {
+            await setDoc(counterDocRef, { totalVisits: 1 });
+          } else {
+            await updateDoc(counterDocRef, { totalVisits: increment(1) });
+          }
+        } catch (updateErr) {
+          console.error("Error updating visit counter:", updateErr);
+        }
+
+        // Real-time listener for live visitor updates
+        onSnapshot(counterDocRef, (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            const total = data.totalVisits || 1;
+            if (visitDisplay) {
+              visitDisplay.innerText = Number(total).toLocaleString();
+            }
+          }
+        }, (error) => {
+          console.error("Snapshot error on visit counter:", error);
+        });
+
+      } catch (err) {
+        console.error("Error in global visit counter:", err);
+      }
+    }
+
     /**
      * PreggoCare - Single-file Integrated Application Core
      */
@@ -1202,7 +1277,8 @@
       viewingWeek: 14,
       completedMilestones: {},
       kickCount: 0,
-      kickStartTime: null
+      kickStartTime: null,
+      visitCount: 0
     };
 
     // 4. Helper Date Utilities
@@ -1785,6 +1861,9 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
       
+      // Initialize Global Visitor Counter
+      initGlobalVisitCounter();
+
       // If no LMP set yet, initialize sensible default (14 weeks ago)
       if (!state.lmpDate) {
         const defaultLmp = addDays(new Date(), -98);
